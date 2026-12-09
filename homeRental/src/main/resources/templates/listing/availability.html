@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Update availability · NestU</title>
+    <link rel="stylesheet" th:href="@{/css/owner-listings.css}">
+</head>
+<body>
+<header class="site-header"><a th:href="@{/owner/listings}" class="brand">NestU</a></header>
+<main class="form-page">
+    <a th:href="@{/owner/listings}">← My listings</a>
+    <h1>Update availability</h1>
+    <p th:text="${listing.title}"></p>
+    <form class="panel form-panel" method="post" th:object="${availabilityForm}"
+          th:action="@{/owner/listings/{id}/availability(id=${listing.id})}">
+        <input type="hidden" th:field="*{version}">
+        <div role="alert" class="errors" th:if="${#fields.hasAnyErrors()}">
+            <strong>Check the availability details.</strong>
+            <ul><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+        </div>
+        <div class="fields">
+            <label>Units available
+                <input th:field="*{unitsAvailable}" type="number" min="0" max="999" required>
+            </label>
+            <label>Available from
+                <input th:field="*{availableFrom}" type="date" required>
+            </label>
+        </div>
+        <div class="actions">
+            <button class="primary" type="submit">Save availability</button>
+            <a th:href="@{/owner/listings}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
