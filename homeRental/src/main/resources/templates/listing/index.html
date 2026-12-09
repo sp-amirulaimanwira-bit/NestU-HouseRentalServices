@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My listings · NestU</title>
+    <link rel="stylesheet" th:href="@{/css/owner-listings.css}">
+</head>
+<body>
+<header class="site-header">
+    <a th:href="@{/owner/listings}" class="brand">NestU</a>
+    <form th:if="${demo}" th:action="@{/owner/listings/logout}" method="post">
+        <button class="quiet" type="submit">Sign out</button>
+    </form>
+</header>
+<main>
+    <div class="page-heading">
+        <h1>My listings</h1>
+        <a class="button primary" th:href="@{/owner/listings/new}">Add listing</a>
+    </div>
+    <p role="status" class="notice" th:if="${notice}" th:text="${notice}"></p>
+    <p class="panel" th:if="${listings.isEmpty()}">You haven’t added a listing yet.</p>
+    <div class="panel table-wrap" th:unless="${listings.isEmpty()}">
+        <table>
+            <thead>
+                <tr>
+                    <th scope="col">Property</th>
+                    <th scope="col">Monthly rent</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Availability</th>
+                    <th scope="col">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr th:each="listing : ${listings}">
+                    <th scope="row">
+                        <span th:text="${listing.title}"></span>
+                        <small th:text="${listing.address}"></small>
+                    </th>
+                    <td th:text="|RM ${#numbers.formatDecimal(listing.monthlyRent, 1, 2)}|"></td>
+                    <td><span class="status" th:attr="data-status=${listing.status}"
+                              th:text="${listing.statusLabel}"></span></td>
+                    <td>
+                        <span th:text="|${listing.unitsAvailable} units|"></span>
+                        <small th:text="|From ${listing.availableFrom}|"></small>
+                    </td>
+                    <td>
+                        <div class="actions">
+                            <a th:href="@{/owner/listings/{id}/edit(id=${listing.id})}">Edit</a>
+                            <a th:href="@{/owner/listings/{id}/availability(id=${listing.id})}">Availability</a>
+                            <form th:if="${listing.status.name() == 'INACTIVE'}"
+                                  th:action="@{/owner/listings/{id}/reactivate(id=${listing.id})}" method="post">
+                                <input type="hidden" name="version" th:value="${listing.version}">
+                                <button class="quiet" type="submit">Reactivate</button>
+                            </form>
+                            <form th:unless="${listing.status.name() == 'INACTIVE'}"
+                                  th:action="@{/owner/listings/{id}/deactivate(id=${listing.id})}" method="post">
+                                <input type="hidden" name="version" th:value="${listing.version}">
+                                <button class="quiet danger" type="submit">Deactivate</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

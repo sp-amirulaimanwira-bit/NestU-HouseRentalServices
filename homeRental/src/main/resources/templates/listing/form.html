@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${listingId == null ? 'Add listing · NestU' : 'Edit listing · NestU'}">NestU</title>
+    <link rel="stylesheet" th:href="@{/css/owner-listings.css}">
+</head>
+<body>
+<header class="site-header"><a th:href="@{/owner/listings}" class="brand">NestU</a></header>
+<main class="form-page">
+    <a th:href="@{/owner/listings}">← My listings</a>
+    <h1 th:text="${listingId == null ? 'Add listing' : 'Edit listing'}"></h1>
+    <form class="panel form-panel" method="post" enctype="multipart/form-data" th:object="${listingForm}"
+          th:action="${listingId == null} ? @{/owner/listings} : @{/owner/listings/{id}/edit(id=${listingId})}">
+        <input th:if="${listingId != null}" type="hidden" th:field="*{version}">
+        <div role="alert" class="errors" th:if="${#fields.hasAnyErrors()}">
+            <strong>Check the listing details.</strong>
+            <ul><li th:each="error : ${#fields.allErrors()}" th:text="${error}"></li></ul>
+        </div>
+        <fieldset>
+            <legend>Property details</legend>
+            <div class="fields">
+                <label class="wide">Title
+                    <input th:field="*{title}" maxlength="120" required>
+                </label>
+                <label class="wide">Address
+                    <input th:field="*{address}" maxlength="250" required>
+                </label>
+                <label>Room type
+                    <select th:field="*{roomType}" required>
+                        <option value="">Choose a room type</option>
+                        <option th:each="type : ${roomTypes}" th:value="${type}" th:text="${type.label}"></option>
+                    </select>
+                </label>
+                <label>Distance to UTM Skudai (km)
+                    <input th:field="*{distanceKm}" type="number" min="0" max="9999.99" step="0.01" required>
+                </label>
+                <label>Monthly rent (RM)
+                    <input th:field="*{monthlyRent}" type="number" min="0.01" max="9999999.99" step="0.01" required>
+                </label>
+                <label>Deposit (RM)
+                    <input th:field="*{deposit}" type="number" min="0" max="9999999.99" step="0.01" required>
+                </label>
+                <label class="wide">Description
+                    <textarea th:field="*{description}" rows="5" maxlength="3000" required></textarea>
+                </label>
+                <label>Facilities
+                    <input th:field="*{facilities}" maxlength="500" placeholder="Wi-Fi, washing machine">
+                </label>
+                <label>Tenant preference
+                    <input th:field="*{tenantPreference}" maxlength="120">
+                </label>
+                <label>Contact phone
+                    <input th:field="*{contactPhone}" type="tel" maxlength="25" required>
+                </label>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>Availability</legend>
+            <div class="fields">
+                <label>Units available
+                    <input th:field="*{unitsAvailable}" type="number" min="0" max="999" required>
+                </label>
+                <label>Available from
+                    <input th:field="*{availableFrom}" type="date" required>
+                </label>
+            </div>
+        </fieldset>
+        <fieldset>
+            <legend>Photos</legend>
+            <div th:if="${photoCount > 0}" class="photos">
+                <img th:each="position : ${#numbers.sequence(0, photoCount - 1)}"
+                     th:src="@{/owner/listings/{id}/photos/{index}(id=${listingId}, index=${position})}"
+                     th:alt="|Listing photo ${position + 1}|">
+            </div>
+            <label>Upload photos
+                <input type="file" name="photos" accept="image/jpeg,image/png" multiple>
+                <small>Up to five JPEG or PNG photos, 2 MB each. New photos replace the current set.</small>
+            </label>
+            <label class="checkbox" th:if="${photoCount > 0}">
+                <input type="checkbox" name="clearPhotos" value="true"> Remove current photos
+            </label>
+        </fieldset>
+        <div class="actions">
+            <button class="primary" type="submit">Save listing</button>
+            <a th:href="@{/owner/listings}">Cancel</a>
+        </div>
+    </form>
+</main>
+</body>
+</html>
