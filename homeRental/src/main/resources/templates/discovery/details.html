@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{discovery/fragments :: head(${listing.title()})}"></head>
+<body>
+<header th:replace="~{discovery/fragments :: navbar('browse')}"></header>
+
+<main class="container pg">
+  <p class="crumbs"><a th:href="@{/listings}">&larr; Back to Browse Homes</a></p>
+
+  <div class="detail">
+    <section>
+      <div class="gallery" th:if="${listing.photoCount() > 0}">
+        <img th:each="i : ${#numbers.sequence(0, listing.photoCount() - 1)}"
+             th:src="@{/listings/{id}/photos/{n}(id=${listing.id()}, n=${i})}"
+             th:alt="${listing.title()} + ' photo ' + (${i} + 1)" loading="lazy">
+      </div>
+      <div class="gallery" th:if="${listing.photoCount() == 0}"></div>
+
+      <div class="panel">
+        <h2>Description</h2>
+        <p th:text="${listing.description()}">Description</p>
+      </div>
+
+      <div class="panel">
+        <h2>Facilities</h2>
+        <div class="tags" th:if="${!listing.facilities().isEmpty()}">
+          <span class="chip" th:each="f : ${listing.facilities()}" th:text="${f}">WiFi</span>
+        </div>
+        <p class="note" th:if="${listing.facilities().isEmpty()}">The owner has not listed any facilities.</p>
+      </div>
+    </section>
+
+    <aside>
+      <div class="panel">
+        <span class="badge" th:classappend="${listing.availabilityTone()} == 'ok' ? '' : ${listing.availabilityTone()}"
+              th:text="${listing.availabilityLabel()}">Available</span>
+        <h1 th:text="${listing.title()}">Title</h1>
+        <div class="meta" th:text="${listing.address()}">Address</div>
+        <div class="price"><span th:text="${listing.rent()}">RM 450</span> <small>/ month</small></div>
+
+        <dl class="facts">
+          <div><dt>Room type</dt><dd th:text="${listing.roomType()}">Private room</dd></div>
+          <div><dt>Distance to UTM</dt><dd><span th:text="${listing.distance()}">1.2</span> km</dd></div>
+          <div><dt>Deposit</dt><dd th:text="${listing.deposit()}">RM 450</dd></div>
+          <div><dt>Units available</dt><dd th:text="${listing.unitsAvailable()}">1</dd></div>
+          <div><dt>Available from</dt><dd th:text="${listing.availableFrom()}">1 Jan 2027</dd></div>
+          <div th:if="${!listing.tenantPreference().isEmpty()}"><dt>Tenant preference</dt><dd th:text="${listing.tenantPreference()}">Students only</dd></div>
+        </dl>
+
+        <div class="stack">
+          <!-- Placeholders: handled by other modules (Rental Request, Favorites, Reporting). -->
+          <button class="btn acc" type="button" disabled>Request to Rent</button>
+          <button class="btn out" type="button" disabled>Save to Favorites</button>
+          <button class="btn out" type="button" disabled>Report this listing</button>
+        </div>
+        <p class="note">Request to Rent, Favorites and Report will be enabled when those modules are connected. Log in as a student to use them.</p>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
+</body>
+</html>

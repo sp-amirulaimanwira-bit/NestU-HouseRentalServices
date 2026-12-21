@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{discovery/fragments :: head('Home')}"></head>
+<body>
+<header th:replace="~{discovery/fragments :: navbar('home')}"></header>
+
+<!-- S-01 Home -->
+<section class="hero">
+  <h1>Find a Rental Home Near <b>Skudai</b></h1>
+  <p>Filter by area and room type, quick and easy.</p>
+  <form class="sbar" th:action="@{/listings}" method="get">
+    <select name="area" aria-label="Area">
+      <option value="">All Areas</option>
+      <option th:each="a : ${areas}" th:value="${a}" th:text="${a}">Taman Universiti</option>
+    </select>
+    <select name="roomType" aria-label="Room type">
+      <option value="">All Types</option>
+      <option th:each="t : ${roomTypes}" th:value="${t.name()}" th:text="${t.label}">Private room</option>
+    </select>
+    <button class="btn acc" type="submit">Search</button>
+  </form>
+</section>
+
+<main class="container pg">
+  <a class="link-all" th:href="@{/listings}">View all homes &rarr;</a>
+  <h2 class="t">Latest Rentals</h2>
+
+  <div class="grid3" th:if="${!latest.isEmpty()}">
+    <th:block th:each="c : ${latest}">
+      <article th:replace="~{discovery/fragments :: listingCard(${c})}"></article>
+    </th:block>
+  </div>
+
+  <div class="empty" th:if="${latest.isEmpty()}">
+    <h3>No homes available yet</h3>
+    <p>New approved listings will appear here. Please check back soon.</p>
+  </div>
+</main>
+
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{discovery/fragments :: head('Log In')}"></head>
+<body>
+<header th:replace="~{discovery/fragments :: navbar('login')}"></header>
+
+<main class="container pg" style="max-width:420px">
+  <div class="panel">
+    <h2 class="t">Log In <span class="badge off">test only</span></h2>
+
+    <div class="empty" th:if="${failed}" style="background:#fdeceb;border-color:#f3c6c1;color:#b3392c">Wrong username or password.</div>
+    <div class="empty" th:if="${loggedOut}">You have been logged out.</div>
+
+    <div th:if="${username != null}">
+      <p>Logged in as <b th:text="${username}">owner1</b>.</p>
+      <form th:action="@{/logout}" method="post"><button class="btn out" type="submit">Log Out</button></form>
+      <p class="note"><a th:href="@{/owner/listings}">Owner listings</a> &middot; <a th:href="@{/listings}">Browse Homes</a></p>
+    </div>
+
+    <form th:if="${username == null}" th:action="@{/login}" method="post">
+      <label for="username">Username</label>
+      <input type="text" id="username" name="username" autocomplete="username" required autofocus>
+      <label for="password">Password</label>
+      <input type="password" id="password" name="password" autocomplete="current-password" required
+             style="width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit">
+      <div class="actions"><button class="btn" type="submit">Log In</button></div>
+      <p class="note">Test accounts: owner1, student1, admin1. Only owner1 can open the owner listing pages.</p>
+    </form>
+  </div>
+</main>
+
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
+</body>
+</html>
