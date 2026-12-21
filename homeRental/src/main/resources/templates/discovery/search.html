@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{discovery/fragments :: head('Browse Homes')}"></head>
+<body>
+<header th:replace="~{discovery/fragments :: navbar('browse')}"></header>
+
+<!-- S-02 Browse Homes: filter sidebar + results -->
+<main class="container pg"><div class="row2">
+
+  <aside class="panel">
+    <h2 class="t">Filter</h2>
+    <form id="filterForm" th:action="@{/listings}" method="get">
+
+      <div>
+        <label for="q">Keyword</label>
+        <input type="text" id="q" name="q" maxlength="100" placeholder="e.g. wifi, near gate" th:value="${q}">
+      </div>
+
+      <div>
+        <label for="area">Area</label>
+        <select id="area" name="area">
+          <option value="">All areas</option>
+          <option th:each="a : ${areas}" th:value="${a}" th:text="${a}" th:selected="${a == area}">Taman Universiti</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="roomType">Room type</label>
+        <select id="roomType" name="roomType">
+          <option value="">Any type</option>
+          <option th:each="t : ${roomTypes}" th:value="${t.name()}" th:text="${t.label}"
+                  th:selected="${t.name() == roomType}">Private room</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Monthly rent (RM)</label>
+        <div class="pair">
+          <input type="number" name="minPrice" min="0" max="1000000" step="1" placeholder="Min" aria-label="Minimum rent" th:value="${minPrice}">
+          <input type="number" name="maxPrice" min="0" max="1000000" step="1" placeholder="Max" aria-label="Maximum rent" th:value="${maxPrice}">
+        </div>
+      </div>
+
+      <div>
+        <label for="maxDistance">Distance to campus</label>
+        <select id="maxDistance" name="maxDistance">
+          <option value="">Any distance</option>
+          <option th:each="d : ${distanceOptions}" th:value="${d}" th:text="'Under ' + ${d} + ' km'"
+                  th:selected="${d == maxDistance}">Under 2 km</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Facilities</label>
+        <div class="checks">
+          <label th:each="f : ${facilityOptions}">
+            <input type="checkbox" name="facility" th:value="${f}" th:checked="${selectedFacilities.contains(f)}">
+            <span th:text="${f}">WiFi</span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <label for="tenant">Tenant preference</label>
+        <select id="tenant" name="tenant">
+          <option value="">Any</option>
+          <option th:each="t : ${tenantOptions}" th:value="${t}" th:text="${t}"
+                  th:selected="${t == tenant}">Students only</option>
+        </select>
+      </div>
+
+      <div>
+        <label>Availability</label>
+        <div class="checks">
+          <label>
+            <input type="checkbox" name="available" value="true" th:checked="${available}">
+            Available units only
+          </label>
+        </div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit">Filter</button>
+        <a class="btn out" th:href="@{/listings}">Reset</a>
+      </div>
+    </form>
+  </aside>
+
+  <section>
+    <div class="results-head">
+      <p><b th:text="${cards.size()}">0</b> <span th:text="${cards.size() == 1} ? 'home found' : 'homes found'">homes found</span></p>
+      <div class="sort">
+        <label for="sort">Sort by</label>
+        <!-- Belongs to the filter form above, so the chosen filters are kept when the order changes. -->
+        <select id="sort" name="sort" form="filterForm" onchange="this.form.submit()">
+          <option th:each="s : ${sortOptions}" th:value="${s.key}" th:text="${s.label}"
+                  th:selected="${s.key == sort}">Newest first</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="grid2" th:if="${!cards.isEmpty()}">
+      <th:block th:each="c : ${cards}">
+        <article th:replace="~{discovery/fragments :: listingCard(${c})}"></article>
+      </th:block>
+    </div>
+
+    <div class="empty" th:if="${cards.isEmpty()}">
+      <h3>No homes match your filters</h3>
+      <p>Try a higher price, a longer distance or fewer facilities.</p>
+      <a class="btn acc" th:href="@{/listings}">Reset filters</a>
+    </div>
+  </section>
+</div></main>
+
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
+</body>
+</html>

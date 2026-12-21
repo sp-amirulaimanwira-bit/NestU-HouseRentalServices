@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | NestU'">NestU</title>
+  <link rel="stylesheet" th:href="@{/css/discovery.css}">
+</head>
+<body>
+
+<!-- Navigation bar (same on every page). "active" highlights the current page. -->
+<header class="nb" th:fragment="navbar(active)">
+  <div class="container">
+    <a class="brand" th:href="@{/}">Nest<b>U</b></a>
+    <a th:href="@{/}" th:classappend="${active == 'home'} ? 'on'">Home</a>
+    <a th:href="@{/listings}" th:classappend="${active == 'browse'} ? 'on'">Browse Homes</a>
+    <a th:href="@{/contact}">Contact</a>
+    <a th:href="@{/login}">Log In</a>
+    <a class="cta" th:href="@{/register}">Sign Up</a>
+  </div>
+</header>
+
+<!-- One result card. Used by the home page and the search page. -->
+<article class="card" th:fragment="listingCard(c)">
+  <div class="th" th:classappend="${'t' + (c.id() % 3 + 1)}">
+    <!-- If the listing has no photo the image fails to load and is removed, leaving the colour block. -->
+    <img th:src="@{/listings/{id}/photos/0(id=${c.id()})}" alt="" loading="lazy" onerror="this.remove()">
+  </div>
+  <div class="bd">
+    <span class="badge" th:classappend="${c.availabilityTone()} == 'ok' ? '' : ${c.availabilityTone()}"
+          th:text="${c.availabilityLabel()}">Available</span>
+    <div class="ti" th:text="${c.title()}">Title</div>
+    <div class="pr"><span th:text="${c.rent()}">RM 450</span> <span class="sm">/ month</span></div>
+    <div class="sm"><span th:text="${c.address()}">Address</span> &middot; <span th:text="${c.distance()}">1.2</span> km from UTM</div>
+    <div style="margin-top:5px"><span class="badge ty" th:text="${c.roomType()}">Private room</span></div>
+  </div>
+  <div class="ac"><a class="btn block sm" style="padding:8px" th:href="@{/listings/{id}(id=${c.id()})}">View Details</a></div>
+</article>
+
+<footer class="ft" th:fragment="footer">
+  &copy; 2026 NestU, student project.
+</footer>
+
+</body>
+</html>
