@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/site :: head(${listing.title()}, '/css/discovery.css')}"></head>
+<head th:replace="~{discovery/fragments :: head(${listing.title()})}"></head>
 <body>
-<header th:replace="~{layout/site :: navbar('browse')}"></header>
+<header th:replace="~{discovery/fragments :: navbar('browse')}"></header>
 
 <main class="container pg">
   <p class="crumbs"><a th:href="@{/listings}">&larr; Back to Browse Homes</a></p>
@@ -59,6 +59,6 @@
   </div>
 </main>
 
-<footer th:replace="~{layout/site :: footer}"></footer>
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
 </body>
 </html>
