@@ -1,9 +1,14 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/site :: head(${listingId == null ? 'Add listing' : 'Edit listing'}, '/css/owner-listings.css')}"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${listingId == null ? 'Add listing · NestU' : 'Edit listing · NestU'}">NestU</title>
+    <link rel="stylesheet" th:href="@{/css/owner-listings.css}">
+</head>
 <body>
-<header th:replace="~{layout/site :: navbar('manage')}"></header>
-<main class="container pg listing-page form-page">
+<header class="site-header"><a th:href="@{/owner/listings}" class="brand">NestU</a></header>
+<main class="form-page">
     <a th:href="@{/owner/listings}">← My listings</a>
     <h1 th:text="${listingId == null ? 'Add listing' : 'Edit listing'}"></h1>
     <form class="panel form-panel" method="post" enctype="multipart/form-data" th:object="${listingForm}"
@@ -78,11 +83,10 @@
             </label>
         </fieldset>
         <div class="actions">
-            <button class="btn" type="submit">Save listing</button>
+            <button class="primary" type="submit">Save listing</button>
             <a th:href="@{/owner/listings}">Cancel</a>
         </div>
     </form>
 </main>
-<footer th:replace="~{layout/site :: footer}"></footer>
 </body>
 </html>

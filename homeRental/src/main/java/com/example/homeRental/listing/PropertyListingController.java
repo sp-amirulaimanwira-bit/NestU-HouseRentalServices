@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.Locale;
 
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.CacheControl;
@@ -33,17 +33,17 @@ class PropertyListingController {
     private static final String REDIRECT_TO_LIST = "redirect:" + ListingSecurity.OWNER_URL;
 
     private final PropertyListingService service;
-    private final String sharedOwnerKey;
+    private final boolean demo;
 
-    PropertyListingController(PropertyListingService service,
-                              @Value("${nestu.listings.owner-key:owner}") String sharedOwnerKey) {
+    PropertyListingController(PropertyListingService service, Environment environment) {
         this.service = service;
-        this.sharedOwnerKey = sharedOwnerKey;
+        this.demo = environment.matchesProfiles("listing-demo");
     }
 
     @GetMapping
     String list(Principal owner, Model model) {
-        model.addAttribute("listings", service.findOwnListings(ownerKey(owner)));
+        model.addAttribute("listings", service.findOwnListings(owner.getName()));
+        model.addAttribute("demo", demo);
         return "listing/index";
     }
 
@@ -60,7 +60,7 @@ class PropertyListingController {
         var photos = validatePhotos(uploads, errors);
         if (!errors.hasErrors()) {
             try {
-                service.create(ownerKey(owner), listingForm, photos);
+                service.create(owner.getName(), listingForm, photos);
                 redirect.addFlashAttribute("notice", "Listing saved and submitted for review.");
                 return REDIRECT_TO_LIST;
             } catch (PropertyListingService.DuplicateListingException ex) {
@@ -74,8 +74,8 @@ class PropertyListingController {
 
     @GetMapping("/{id}/edit")
     String editForm(@PathVariable long id, Principal owner, Model model) {
-        model.addAttribute("listingForm", service.findOwnListing(ownerKey(owner), id).toForm());
-        return showForm(model, id, service.countPhotos(ownerKey(owner), id));
+        model.addAttribute("listingForm", service.findOwnListing(owner.getName(), id).toForm());
+        return showForm(model, id, service.countPhotos(owner.getName(), id));
     }
 
     @PostMapping("/{id}/edit")
@@ -83,11 +83,11 @@ class PropertyListingController {
                 @RequestParam(name = "photos", required = false) List<MultipartFile> uploads,
                 @RequestParam(defaultValue = "false") boolean clearPhotos,
                 Principal owner, Model model, RedirectAttributes redirect) {
-        int photoCount = service.countPhotos(ownerKey(owner), id);
+        int photoCount = service.countPhotos(owner.getName(), id);
         var photos = validatePhotos(uploads, errors);
         if (!errors.hasErrors()) {
             try {
-                service.edit(ownerKey(owner), id, listingForm, photos, clearPhotos);
+                service.edit(owner.getName(), id, listingForm, photos, clearPhotos);
                 redirect.addFlashAttribute("notice", "Listing changes saved.");
                 return REDIRECT_TO_LIST;
             } catch (PropertyListingService.DuplicateListingException ex) {
@@ -101,7 +101,7 @@ class PropertyListingController {
 
     @GetMapping("/{id}/availability")
     String availabilityForm(@PathVariable long id, Principal owner, Model model) {
-        var listing = service.findOwnListing(ownerKey(owner), id);
+        var listing = service.findOwnListing(owner.getName(), id);
         model.addAttribute("availabilityForm", new AvailabilityForm(
                 listing.getUnitsAvailable(), listing.getAvailableFrom(), listing.getVersion()));
         return showAvailability(model, listing);
@@ -111,9 +111,9 @@ class PropertyListingController {
     String updateAvailability(@PathVariable long id, @Valid @ModelAttribute AvailabilityForm availabilityForm,
                               BindingResult errors, Principal owner, Model model, RedirectAttributes redirect) {
         if (errors.hasErrors()) {
-            return showAvailability(model, service.findOwnListing(ownerKey(owner), id));
+            return showAvailability(model, service.findOwnListing(owner.getName(), id));
         }
-        service.updateAvailability(ownerKey(owner), id, availabilityForm);
+        service.updateAvailability(owner.getName(), id, availabilityForm);
         redirect.addFlashAttribute("notice", "Availability updated.");
         return REDIRECT_TO_LIST;
     }
@@ -121,7 +121,7 @@ class PropertyListingController {
     @PostMapping("/{id}/deactivate")
     String deactivate(@PathVariable long id, @RequestParam long version, Principal owner,
                       RedirectAttributes redirect) {
-        service.changeActiveState(ownerKey(owner), id, version, false);
+        service.changeActiveState(owner.getName(), id, version, false);
         redirect.addFlashAttribute("notice", "Listing deactivated.");
         return REDIRECT_TO_LIST;
     }
@@ -129,14 +129,14 @@ class PropertyListingController {
     @PostMapping("/{id}/reactivate")
     String reactivate(@PathVariable long id, @RequestParam long version, Principal owner,
                       RedirectAttributes redirect) {
-        service.changeActiveState(ownerKey(owner), id, version, true);
+        service.changeActiveState(owner.getName(), id, version, true);
         redirect.addFlashAttribute("notice", "Listing reactivated and submitted for review.");
         return REDIRECT_TO_LIST;
     }
 
     @GetMapping("/{id}/photos/{index}")
     ResponseEntity<byte[]> photo(@PathVariable long id, @PathVariable int index, Principal owner) {
-        var photo = service.findPhoto(ownerKey(owner), id, index);
+        var photo = service.findPhoto(owner.getName(), id, index);
         return ResponseEntity.ok().cacheControl(CacheControl.noStore())
                 .contentType(MediaType.parseMediaType(photo.contentType())).body(photo.data());
     }
@@ -151,10 +151,6 @@ class PropertyListingController {
     ResponseEntity<String> uploadTooLarge() {
         return ResponseEntity.status(413).contentType(MediaType.TEXT_PLAIN)
                 .body("Upload up to five photos, with a 2 MB limit per photo.");
-    }
-
-    private String ownerKey(Principal owner) {
-        return owner == null ? sharedOwnerKey : owner.getName();
     }
 
     private List<ListingPhoto> validatePhotos(List<MultipartFile> uploads, BindingResult errors) {

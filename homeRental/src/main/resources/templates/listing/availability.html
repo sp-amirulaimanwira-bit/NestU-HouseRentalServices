@@ -1,9 +1,14 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{layout/site :: head('Update availability', '/css/owner-listings.css')}"></head>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Update availability · NestU</title>
+    <link rel="stylesheet" th:href="@{/css/owner-listings.css}">
+</head>
 <body>
-<header th:replace="~{layout/site :: navbar('manage')}"></header>
-<main class="container pg listing-page form-page">
+<header class="site-header"><a th:href="@{/owner/listings}" class="brand">NestU</a></header>
+<main class="form-page">
     <a th:href="@{/owner/listings}">← My listings</a>
     <h1>Update availability</h1>
     <p th:text="${listing.title}"></p>
@@ -23,11 +28,10 @@
             </label>
         </div>
         <div class="actions">
-            <button class="btn" type="submit">Save availability</button>
+            <button class="primary" type="submit">Save availability</button>
             <a th:href="@{/owner/listings}">Cancel</a>
         </div>
     </form>
 </main>
-<footer th:replace="~{layout/site :: footer}"></footer>
 </body>
 </html>

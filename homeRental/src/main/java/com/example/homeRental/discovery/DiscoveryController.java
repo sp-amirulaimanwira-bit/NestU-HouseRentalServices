@@ -34,7 +34,7 @@ class DiscoveryController {
         this.service = service;
     }
 
-    @GetMapping({"/", "/dashboard"})
+    @GetMapping("/")
     String home(Model model) {
         model.addAttribute("latest", service.latest(HOME_LATEST));
         model.addAttribute("areas", DiscoveryService.AREAS);
@@ -57,7 +57,7 @@ class DiscoveryController {
                   Model model) {
 
         String keyword = clean(q, 100);
-        String areaValue = area != null && DiscoveryService.AREAS.contains(area) ? area : "";
+        String areaValue = DiscoveryService.AREAS.contains(area) ? area : "";
         RoomType type = parseRoomType(roomType);
         BigDecimal min = parseNumber(minPrice);
         BigDecimal max = parseNumber(maxPrice);
