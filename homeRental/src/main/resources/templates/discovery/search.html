@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{discovery/fragments :: head('Browse Homes')}"></head>
+<head th:replace="~{layout/site :: head('Browse Homes', '/css/discovery.css')}"></head>
 <body>
-<header th:replace="~{discovery/fragments :: navbar('browse')}"></header>
+<header th:replace="~{layout/site :: navbar('browse')}"></header>
 
 <!-- S-02 Browse Homes: filter sidebar + results -->
 <main class="container pg"><div class="row2">
@@ -113,6 +113,6 @@
   </section>
 </div></main>
 
-<footer th:replace="~{discovery/fragments :: footer}"></footer>
+<footer th:replace="~{layout/site :: footer}"></footer>
 </body>
 </html>

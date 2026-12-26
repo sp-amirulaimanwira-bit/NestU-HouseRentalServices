@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title, moduleCss)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | NestU'">NestU</title>
+  <link rel="stylesheet" th:href="@{/css/site.css}">
+  <link rel="stylesheet" th:if="${moduleCss != null}" th:href="@{${moduleCss}}">
+</head>
+<body>
+
+<!-- Navigation bar (same on every page). "active" highlights the current page. -->
+<header class="nb" th:fragment="navbar(active)">
+  <div class="container">
+    <a class="brand" th:href="@{/}">Nest<b>U</b></a>
+    <a th:href="@{/}" th:classappend="${active == 'home'} ? 'on'">Home</a>
+    <a th:href="@{/listings}" th:classappend="${active == 'browse'} ? 'on'">Browse Homes</a>
+    <a th:href="@{/owner/listings}" th:classappend="${active == 'manage'} ? 'on'">Manage Listings</a>
+    <a th:href="@{/contact}">Contact</a>
+    <a th:href="@{/login}">Log In</a>
+    <a class="cta" th:href="@{/register}">Sign Up</a>
+  </div>
+</header>
+
+<footer class="ft" th:fragment="footer">
+  &copy; 2026 NestU, student project.
+</footer>
+
+</body>
+</html>
