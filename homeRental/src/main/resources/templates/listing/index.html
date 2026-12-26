@@ -1,25 +1,15 @@
 <!doctype html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My listings · NestU</title>
-    <link rel="stylesheet" th:href="@{/css/owner-listings.css}">
-</head>
+<head th:replace="~{layout/site :: head('My listings', '/css/owner-listings.css')}"></head>
 <body>
-<header class="site-header">
-    <a th:href="@{/}" class="brand">NestU</a>
-    <form th:if="${demo}" th:action="@{/owner/listings/logout}" method="post">
-        <button class="quiet" type="submit">Sign out</button>
-    </form>
-</header>
-<main>
+<header th:replace="~{layout/site :: navbar('manage')}"></header>
+<main class="container pg listing-page">
     <div class="page-heading">
         <h1>My listings</h1>
-        <a class="button primary" th:href="@{/owner/listings/new}">Add listing</a>
+        <a class="btn" th:href="@{/owner/listings/new}">Add listing</a>
     </div>
     <p role="status" class="notice" th:if="${notice}" th:text="${notice}"></p>
-    <p class="panel" th:if="${listings.isEmpty()}">You haven’t added a listing yet.</p>
+    <p class="empty" th:if="${listings.isEmpty()}">You haven’t added a listing yet.</p>
     <div class="panel table-wrap" th:unless="${listings.isEmpty()}">
         <table>
             <thead>
@@ -38,7 +28,7 @@
                         <small th:text="${listing.address}"></small>
                     </th>
                     <td th:text="|RM ${#numbers.formatDecimal(listing.monthlyRent, 1, 2)}|"></td>
-                    <td><span class="status" th:attr="data-status=${listing.status}"
+                    <td><span class="badge status" th:attr="data-status=${listing.status}"
                               th:text="${listing.statusLabel}"></span></td>
                     <td>
                         <span th:text="|${listing.unitsAvailable} units|"></span>
@@ -65,5 +55,6 @@
         </table>
     </div>
 </main>
+<footer th:replace="~{layout/site :: footer}"></footer>
 </body>
 </html>

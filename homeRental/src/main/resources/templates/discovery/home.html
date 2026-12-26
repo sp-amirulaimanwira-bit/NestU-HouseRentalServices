@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="en" xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{discovery/fragments :: head('Home')}"></head>
+<head th:replace="~{layout/site :: head('Home', '/css/discovery.css')}"></head>
 <body>
-<header th:replace="~{discovery/fragments :: navbar('home')}"></header>
+<header th:replace="~{layout/site :: navbar('home')}"></header>
 
 <!-- S-01 Home -->
 <section class="hero">
@@ -37,6 +37,6 @@
   </div>
 </main>
 
-<footer th:replace="~{discovery/fragments :: footer}"></footer>
+<footer th:replace="~{layout/site :: footer}"></footer>
 </body>
 </html>
