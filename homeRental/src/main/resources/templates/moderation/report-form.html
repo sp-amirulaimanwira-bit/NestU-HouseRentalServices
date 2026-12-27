@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{discovery/fragments :: head('Report listing')}"></head>
+<body>
+<header th:replace="~{discovery/fragments :: navbar('browse')}"></header>
+<main class="container pg" style="max-width:44rem">
+  <p class="crumbs"><a th:href="@{/listings/{id}(id=${listing.id})}">&larr; Back to the listing</a></p>
+  <div class="panel">
+    <h2>Report this listing</h2>
+    <p>You are reporting <b th:text="${listing.title}">Listing title</b>. An administrator will review your report.
+      Your name is not shown to the owner.</p>
+    <p class="note" style="color:#9a362a" th:if="${error}" th:text="${error}">Error</p>
+    <form th:action="@{/listings/{id}/report(id=${listing.id})}" method="post">
+      <label for="reason">Reason</label>
+      <select id="reason" name="reason" required style="width:100%;padding:8px">
+        <option value="">Choose a reason…</option>
+        <option th:each="r : ${reasons}" th:value="${r.name()}" th:text="${r.label}"
+                th:selected="${reason == r}">Reason</option>
+      </select>
+      <label for="details" style="margin-top:10px">Details (optional, required for "Other")</label>
+      <textarea id="details" name="details" rows="4" maxlength="1000" style="width:100%;padding:8px"
+                th:text="${details}" placeholder="What is wrong with this listing?"></textarea>
+      <div class="actions" style="margin-top:12px">
+        <button class="btn acc" type="submit">Send report</button>
+        <a class="btn out" th:href="@{/listings/{id}(id=${listing.id})}">Cancel</a>
+      </div>
+    </form>
+  </div>
+</main>
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
+</body>
+</html>

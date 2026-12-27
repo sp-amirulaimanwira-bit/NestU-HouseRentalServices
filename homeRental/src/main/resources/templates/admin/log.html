@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('Activity Log')}"></head>
+<body>
+<header th:replace="~{admin/fragments :: nav('log')}"></header>
+<main>
+  <h1>Activity Log</h1>
+  <p class="lead">Every moderation action, with the administrator and the reason.</p>
+  <div class="flash err" th:if="${error}" th:text="${error}">Error</div>
+
+  <form class="panel inline-form" method="get" th:action="@{/admin/log}" style="margin-bottom:1rem">
+    <div><label for="from">From</label><input type="date" id="from" name="from" th:value="${from}"></div>
+    <div><label for="to">To</label><input type="date" id="to" name="to" th:value="${to}"></div>
+    <button class="btn" type="submit">Filter</button>
+    <a class="btn" th:href="@{/admin/log}">Clear</a>
+  </form>
+
+  <section class="panel table-wrap">
+    <p class="empty" style="padding:1rem" th:if="${entries.isEmpty()}">No actions in this period.</p>
+    <table th:unless="${entries.isEmpty()}">
+      <thead><tr><th>When</th><th>Admin</th><th>Action</th><th>Target</th><th>Reason</th></tr></thead>
+      <tbody>
+      <tr th:each="e : ${entries}">
+        <td th:text="${#temporals.format(e.createdAt, 'd MMM yyyy, HH:mm')}">date</td>
+        <td th:text="${e.adminKey}">admin1</td>
+        <td th:text="${e.action.label}">Approved listing</td>
+        <td><span th:text="${e.targetLabel}">target</span><small th:text="${e.targetType + ' #' + e.targetId}">LISTING #1</small></td>
+        <td th:text="${e.reason ?: '-'}">-</td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
