@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('Reports')}"></head>
+<body>
+<header th:replace="~{admin/fragments :: nav('summary')}"></header>
+<main>
+  <div class="actions" style="justify-content:space-between">
+    <div>
+      <h1>Reports</h1>
+      <p class="lead">Summary of listings, users, reports and rental requests by status.</p>
+    </div>
+    <a class="btn primary" th:href="@{/admin/summary/listings.csv}">Export listings (CSV)</a>
+  </div>
+
+  <div class="grid two">
+    <section class="panel">
+      <h2 style="margin-top:0">Listings by status</h2>
+      <div class="bar-row" th:each="s : ${listingStats}">
+        <span th:text="${s.label()}">Approved</span>
+        <div class="bar"><span th:style="'width:' + ${s.percent()} + '%'"></span></div>
+        <span class="count" th:text="${s.count() + ' (' + s.percent() + '%)'}">0</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Users by role</h2>
+      <p class="empty" th:if="${userStats.isEmpty()}">No accounts yet.</p>
+      <div class="bar-row" th:each="s : ${userStats}">
+        <span th:text="${s.label()}">Student</span>
+        <div class="bar blue"><span th:style="'width:' + ${s.percent()} + '%'"></span></div>
+        <span class="count" th:text="${s.count() + ' (' + s.percent() + '%)'}">0</span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Student reports by status</h2>
+      <div class="bar-row" th:each="s : ${reportStats}">
+        <span th:text="${s.label()}">Open</span>
+        <div class="bar alt"><span th:style="'width:' + ${s.percent()} + '%'"></span></div>
+        <span class="count" th:text="${s.count() + ' (' + s.percent() + '%)'}">0</span>
+      </div>
+      <h2>Most reported listings</h2>
+      <p class="empty" th:if="${mostReported.isEmpty()}">No listings have been reported.</p>
+      <ol th:unless="${mostReported.isEmpty()}">
+        <li th:each="m : ${mostReported}"><a th:href="@{/admin/listings/{id}(id=${m.listingId()})}" th:text="${m.title()}">title</a>
+          &ndash; <span th:text="${m.count() + ' report(s)'}">2</span></li>
+      </ol>
+    </section>
+
+    <section class="panel">
+      <h2 style="margin-top:0">Rental requests by status</h2>
+      <p class="note" th:if="${requestStats == null}">Rental request data comes from Module 3 (Booking and Request
+        Management). It will appear here automatically once Module 3 is merged. The administrator can only view
+        requests: accepting or rejecting a request is always the owner's decision.</p>
+      <th:block th:if="${requestStats != null}">
+        <div class="bar-row" th:each="s : ${requestStats}">
+          <span th:text="${s.label()}">Pending</span>
+          <div class="bar"><span th:style="'width:' + ${s.percent()} + '%'"></span></div>
+          <span class="count" th:text="${s.count() + ' (' + s.percent() + '%)'}">0</span>
+        </div>
+        <h2>Most requested listings</h2>
+        <ol><li th:each="m : ${mostRequested}"><span th:text="${m.title()}">title</span> &ndash;
+          <span th:text="${m.count() + ' request(s)'}">3</span></li></ol>
+      </th:block>
+    </section>
+  </div>
+</main>
+</body>
+</html>

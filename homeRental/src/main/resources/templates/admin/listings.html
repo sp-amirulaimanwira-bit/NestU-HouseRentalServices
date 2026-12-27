@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('Review Listings')}"></head>
+<body>
+<header th:replace="~{admin/fragments :: nav('listings')}"></header>
+<main>
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>Review Listings</h1>
+  <p class="lead">New and edited listings stay hidden from students until you approve them. Oldest first.</p>
+
+  <nav class="tabs">
+    <a th:each="s : ${statuses}" th:href="@{/admin/listings(status=${s.name()})}"
+       th:classappend="${status == s.name()} ? 'on'" th:text="${#strings.capitalize(#strings.toLowerCase(s.name().replace('_', ' ')))}">Pending</a>
+    <a th:href="@{/admin/listings(status='ALL')}" th:classappend="${status == 'ALL'} ? 'on'">All</a>
+  </nav>
+
+  <section class="panel table-wrap">
+    <p class="empty" style="padding:1rem" th:if="${listings.isEmpty()}">No listings with this status.</p>
+    <table th:unless="${listings.isEmpty()}">
+      <thead><tr><th>ID</th><th>Listing</th><th>Owner</th><th>Rent</th><th>Units</th><th>Status</th><th></th></tr></thead>
+      <tbody>
+      <tr th:each="l : ${listings}">
+        <td th:text="${l.id}">1</td>
+        <td><b th:text="${l.title}">Title</b><small th:text="${l.address}">Address</small></td>
+        <td th:text="${l.ownerKey}">owner1</td>
+        <td th:text="${'RM ' + l.monthlyRent}">RM 450</td>
+        <td th:text="${l.unitsAvailable}">1</td>
+        <td><span class="status" th:attr="data-status=${l.status}" th:text="${l.statusLabel}">Pending</span></td>
+        <td><a class="btn small" th:classappend="${l.status.name() == 'PENDING'} ? 'primary'"
+               th:href="@{/admin/listings/{id}(id=${l.id})}"
+               th:text="${l.status.name() == 'PENDING'} ? 'Review' : 'View'">Review</a></td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+</main>
+</body>
+</html>
