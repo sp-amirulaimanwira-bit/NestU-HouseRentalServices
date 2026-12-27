@@ -16,7 +16,7 @@
       <dl class="facts">
         <dt>Address</dt><dd th:text="${listing.address}">Address</dd>
         <dt>Distance to UTM</dt><dd th:text="${listing.distanceKm + ' km'}">1.2 km</dd>
-        <dt>Room type</dt><dd th:text="${listing.roomType}">PRIVATE_ROOM</dd>
+        <dt>Room type</dt><dd th:text="${listing.roomType.label}">Private room</dd>
         <dt>Monthly rent</dt><dd th:text="${'RM ' + listing.monthlyRent}">RM 450</dd>
         <dt>Deposit</dt><dd th:text="${'RM ' + listing.deposit}">RM 450</dd>
         <dt>Units available</dt><dd th:text="${listing.unitsAvailable}">1</dd>

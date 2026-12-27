@@ -32,6 +32,9 @@ Open <http://localhost:8080/login> and sign in with the password you set:
 
 Run the tests with `.\mvnw.cmd test` from `homeRental`.
 
+These profiles use an in-memory H2 database, so the demo data is recreated every time the app starts.
+If port 8080 is busy on your PC, set another port first, e.g. `$env:SERVER_PORT = '8082'`.
+
 The profiles do the following:
 
 - `test-login` gives the three test accounts.

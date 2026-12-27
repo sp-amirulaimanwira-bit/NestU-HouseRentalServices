@@ -77,8 +77,8 @@ class AdminController {
                    Principal admin, RedirectAttributes flash) {
         try {
             var listing = service.approveListing(admin.getName(), id, version);
-            flash.addFlashAttribute("success", "\"" + listing.getTitle() + "\" was approved and is now "
-                    + listing.getStatusLabel().toLowerCase() + ".");
+            flash.addFlashAttribute("success", "\"" + listing.getTitle() + "\" was approved. New status: "
+                    + listing.getStatusLabel() + ". The owner has been notified.");
             return "redirect:/admin/listings";
         } catch (AdminRuleException | ObjectOptimisticLockingFailureException e) {
             flash.addFlashAttribute("error", message(e));
@@ -131,7 +131,7 @@ class AdminController {
                  Model model) {
         AccountStatus statusFilter = Arrays.stream(AccountStatus.values())
                 .filter(s -> s.name().equals(status)).findFirst().orElse(null);
-        String roleFilter = List.of("STUDENT", "OWNER", "ADMIN").contains(role) ? role : "";
+        String roleFilter = role != null && List.of("STUDENT", "OWNER", "ADMIN").contains(role) ? role : "";   // List.of rejects null
         var list = service.accounts(roleFilter, statusFilter);
         model.addAttribute("accounts", list);
         model.addAttribute("listingCounts", list.stream().collect(java.util.stream.Collectors.toMap(
