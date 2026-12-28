@@ -62,14 +62,18 @@ class TestLoginConfig {
         return http.build();
     }
 
-    /** Owners go straight to "My Listings". Everyone else goes back to the page they asked for, or Home. */
+    /** Owners go straight to "My Listings", admins to the admin dashboard. Everyone else goes back to the page they asked for, or Home. */
     private static AuthenticationSuccessHandler ownerToListings() {
         var fallback = new SavedRequestAwareAuthenticationSuccessHandler();
         return (request, response, authentication) -> {
             boolean owner = authentication.getAuthorities().stream()
                     .anyMatch(a -> "ROLE_OWNER".equals(a.getAuthority()));
+            boolean admin = authentication.getAuthorities().stream()
+                    .anyMatch(a -> "ROLE_ADMIN".equals(a.getAuthority()));
             if (owner) {
                 response.sendRedirect(request.getContextPath() + "/owner/listings");
+            } else if (admin) {
+                response.sendRedirect(request.getContextPath() + "/admin");   // Module 4 dashboard
             } else {
                 fallback.onAuthenticationSuccess(request, response, authentication);
             }
