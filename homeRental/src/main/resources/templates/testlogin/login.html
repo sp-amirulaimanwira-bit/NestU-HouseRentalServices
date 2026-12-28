@@ -10,6 +10,7 @@
 
     <div class="empty" th:if="${failed}" style="background:#fdeceb;border-color:#f3c6c1;color:#b3392c">Wrong username or password.</div>
     <div class="empty" th:if="${loggedOut}">You have been logged out.</div>
+    <div class="empty" th:if="${suspended}" style="background:#fdeceb;border-color:#f3c6c1;color:#b3392c">Your account has been suspended by an administrator. Please contact NestU support.</div>
 
     <div th:if="${username != null}">
       <p>Logged in as <b th:text="${username}">owner1</b>.</p>
@@ -24,7 +25,7 @@
       <input type="password" id="password" name="password" autocomplete="current-password" required
              style="width:100%;border:1px solid var(--line);border-radius:8px;padding:9px 12px;font:inherit">
       <div class="actions"><button class="btn" type="submit">Log In</button></div>
-      <p class="note">Test accounts: owner1, student1, admin1. Only owner1 can open the owner listing pages.</p>
+      <p class="note">Test accounts: owner1, student1, admin1. Only owner1 can open the owner listing pages; only admin1 can open /admin.</p>
     </form>
   </div>
 </main>

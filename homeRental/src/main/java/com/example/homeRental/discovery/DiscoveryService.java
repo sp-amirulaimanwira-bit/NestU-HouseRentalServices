@@ -19,12 +19,15 @@ import com.example.homeRental.listing.ListingStatus;
 import com.example.homeRental.listing.PropertyListing;
 import com.example.homeRental.listing.PropertyListingRepository;
 import com.example.homeRental.listing.PublicListingPhotos;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
  * Read-only search over listings that the owner module has published.
- * Only APPROVED and FULLY_BOOKED listings are ever visible here. PENDING, REJECTED and INACTIVE never are.
+ * Only APPROVED and FULLY_BOOKED listings are visible here. REJECTED and INACTIVE never are.
+ * PENDING listings are shown only when the test switch nestu.discovery.show-pending=true is on
+ * (off by default). Turn it off again once the admin approval module exists.
  * Filtering happens in memory, which is fine for a student-project data size and keeps this module
  * independent of the owner module's repository (no changes to their files).
  */
@@ -44,9 +47,12 @@ class DiscoveryService {
     private static final Map<String, List<Pattern>> FACILITY_FILTERS = facilityFilters();
 
     private final PropertyListingRepository listings;
+    private final boolean showPending;
 
-    DiscoveryService(PropertyListingRepository listings) {
+    DiscoveryService(PropertyListingRepository listings,
+                     @Value("${nestu.discovery.show-pending:false}") boolean showPending) {
         this.listings = listings;
+        this.showPending = showPending;
     }
 
     // ------------------------------------------------------------------ home + search
@@ -54,7 +60,12 @@ class DiscoveryService {
     /** Newest available listings for the home page. */
     List<ListingCard> latest(int limit) {
         LocalDate today = LocalDate.now();
-        return listings.findByStatusOrderByIdDesc(ListingStatus.APPROVED).stream()
+        List<PropertyListing> source = new ArrayList<>(listings.findByStatusOrderByIdDesc(ListingStatus.APPROVED));
+        if (showPending) {
+            source.addAll(listings.findByStatusOrderByIdDesc(ListingStatus.PENDING));
+            source.sort(Comparator.comparing(PropertyListing::getId).reversed());
+        }
+        return source.stream()
                 .limit(limit)
                 .map(listing -> toCard(listing, today))
                 .toList();
@@ -112,12 +123,19 @@ class DiscoveryService {
     private List<PropertyListing> publicListings() {
         List<PropertyListing> all = new ArrayList<>(listings.findByStatusOrderByIdDesc(ListingStatus.APPROVED));
         all.addAll(listings.findByStatusOrderByIdDesc(ListingStatus.FULLY_BOOKED));
+        if (showPending) {
+            all.addAll(listings.findByStatusOrderByIdDesc(ListingStatus.PENDING));
+        }
         return all;
     }
 
     private Optional<PropertyListing> findPublic(long id) {
-        return listings.findByIdAndStatus(id, ListingStatus.APPROVED)
+        Optional<PropertyListing> found = listings.findByIdAndStatus(id, ListingStatus.APPROVED)
                 .or(() -> listings.findByIdAndStatus(id, ListingStatus.FULLY_BOOKED));
+        if (found.isEmpty() && showPending) {
+            found = listings.findByIdAndStatus(id, ListingStatus.PENDING);
+        }
+        return found;
     }
 
     private static Comparator<PropertyListing> comparator(SortOption sort) {
@@ -178,6 +196,9 @@ class DiscoveryService {
     }
 
     private static Availability availability(PropertyListing l, LocalDate today) {
+        if (l.getStatus() == ListingStatus.PENDING) {
+            return new Availability("Pending approval", "soon");
+        }
         if (l.getStatus() == ListingStatus.FULLY_BOOKED) {
             return new Availability("Fully booked", "off");
         }

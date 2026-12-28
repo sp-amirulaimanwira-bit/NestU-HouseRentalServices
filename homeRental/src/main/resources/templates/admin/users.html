@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{admin/fragments :: head('User Accounts')}"></head>
+<body>
+<header th:replace="~{admin/fragments :: nav('users')}"></header>
+<main>
+  <div th:replace="~{admin/fragments :: flash}"></div>
+  <h1>User Accounts</h1>
+  <p class="lead">Suspend students or owners who break the rules. A suspended user is signed out and cannot use the site
+    until you reactivate them. Administrator accounts cannot be suspended here.</p>
+
+  <form class="panel inline-form" method="get" th:action="@{/admin/users}" style="margin-bottom:1rem">
+    <div><label for="role">Role</label>
+      <select id="role" name="role">
+        <option value="" th:selected="${role == ''}">All roles</option>
+        <option value="STUDENT" th:selected="${role == 'STUDENT'}">Students</option>
+        <option value="OWNER" th:selected="${role == 'OWNER'}">Owners</option>
+        <option value="ADMIN" th:selected="${role == 'ADMIN'}">Administrators</option>
+      </select></div>
+    <div><label for="status">Status</label>
+      <select id="status" name="status">
+        <option value="" th:selected="${status == ''}">Any status</option>
+        <option value="ACTIVE" th:selected="${status == 'ACTIVE'}">Active</option>
+        <option value="SUSPENDED" th:selected="${status == 'SUSPENDED'}">Suspended</option>
+      </select></div>
+    <button class="btn" type="submit">Filter</button>
+  </form>
+
+  <section class="panel table-wrap">
+    <p class="empty" style="padding:1rem" th:if="${accounts.isEmpty()}">No accounts match this filter.</p>
+    <table th:unless="${accounts.isEmpty()}">
+      <thead><tr><th>Username</th><th>Role</th><th>Listings</th><th>Status</th><th style="width:26rem">Action</th></tr></thead>
+      <tbody>
+      <tr th:each="a : ${accounts}">
+        <td><b th:text="${a.username}">student1</b>
+          <small th:text="${'Joined ' + #temporals.format(a.joinedAt, 'd MMM yyyy')}">joined</small></td>
+        <td th:text="${#strings.capitalize(#strings.toLowerCase(a.role))}">Student</td>
+        <td th:text="${a.role == 'OWNER'} ? ${listingCounts[a.username]} : '-'">-</td>
+        <td><span class="status" th:attr="data-status=${a.status}" th:text="${a.status}">ACTIVE</span>
+          <small th:if="${a.statusReason}" th:text="${a.statusReason}">reason</small></td>
+        <td>
+          <span class="muted" th:if="${a.admin}">Administrator</span>
+          <form th:if="${!a.admin and !a.suspended}" class="inline-form"
+                th:action="@{/admin/users/{u}/suspend(u=${a.username})}" method="post">
+            <input type="text" name="reason" maxlength="500" placeholder="Reason (10-500 characters)" aria-label="Reason"
+                   th:value="${failedUser == a.username} ? ${failedReason} : ''">
+            <button class="btn small danger" type="submit">Suspend</button>
+          </form>
+          <form th:if="${a.suspended}" th:action="@{/admin/users/{u}/reactivate(u=${a.username})}" method="post">
+            <button class="btn small primary" type="submit">Reactivate</button>
+          </form>
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </section>
+  <p class="muted">Accounts appear here when they are registered or sign in for the first time.</p>
+</main>
+</body>
+</html>
