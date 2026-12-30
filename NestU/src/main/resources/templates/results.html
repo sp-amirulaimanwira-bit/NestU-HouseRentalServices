@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search Results | NestU</title>
+
+<link rel="stylesheet" th:href="@{/css/style.css}">
+
+</head>
+
+<body>
+
+<header>
+    <h1>NestU</h1>
+    <p>Find Your Perfect Student Home</p>
+</header>
+
+<main class="container">
+
+    <h2>Search Results</h2>
+    <p>Here are the properties matching your search.</p>
+
+    <!-- No Results -->
+    <div th:if="${results == null or #lists.isEmpty(results)}">
+        <p>No properties found.</p>
+        <a th:href="@{/discovery}">Back to Search</a>
+    </div>
+
+    <!-- Display Results -->
+    <div th:unless="${results == null or #lists.isEmpty(results)}">
+
+        <div class="property-card"
+             th:each="property : ${results}">
+
+            <img th:if="${property.imageUrl != null}"
+                 th:src="@{${property.imageUrl}}"
+                 alt="Property Image">
+
+            <h3 th:text="${property.title}">
+                Property Title
+            </h3>
+
+            <p>
+                Location:
+                <span th:text="${property.location}"></span>
+            </p>
+
+            <p>
+                Monthly Rental:
+                RM <span th:text="${property.price}"></span>
+            </p>
+
+            <p th:text="${property.description}">
+                Property Description
+            </p>
+
+            <a th:href="@{/property_listing}">
+                View Property
+            </a>
+
+        </div>
+
+    </div>
+
+    <a th:href="@{/}">Back to Home</a>
+
+</main>
+
+</body>
+</html>

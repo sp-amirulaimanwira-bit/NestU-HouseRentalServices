@@ -1,0 +1,8 @@
+com\nestu\model\Auth.class
+com\nestu\model\UserDAO.class
+com\nestu\controller\LoginController.class
+com\nestu\HomeRentalApplication.class
+com\nestu\controller\RegisterServlet.class
+com\nestu\controller\ResetPasswordServlet.class
+com\nestu\model\User.class
+com\nestu\controller\ManageAccountServlet.class
