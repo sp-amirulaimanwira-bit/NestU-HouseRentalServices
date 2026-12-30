@@ -51,9 +51,10 @@
           <!-- Placeholders: handled by other modules (Rental Request, Favorites, Reporting). -->
           <button class="btn acc" type="button" disabled>Request to Rent</button>
           <button class="btn out" type="button" disabled>Save to Favorites</button>
-          <button class="btn out" type="button" disabled>Report this listing</button>
+          <!-- Report: Module 4 (Administration and Moderation). Students only; guests are asked to log in. -->
+          <a class="btn out" th:href="@{/listings/{id}/report(id=${listing.id()})}">Report this listing</a>
         </div>
-        <p class="note">Request to Rent, Favorites and Report will be enabled when those modules are connected. Log in as a student to use them.</p>
+        <p class="note">Request to Rent and Favorites will be enabled when those modules are connected. Log in as a student to report a listing.</p>
       </div>
     </aside>
   </div>

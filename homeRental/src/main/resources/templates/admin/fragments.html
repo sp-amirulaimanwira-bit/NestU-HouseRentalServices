@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:fragment="head(title)">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${title} + ' | NestU Admin'">NestU Admin</title>
+  <link rel="stylesheet" th:href="@{/css/admin.css}">
+</head>
+<body>
+
+<!-- Admin navigation bar. "active" highlights the current page. -->
+<header class="admin-bar" th:fragment="nav(active)">
+  <div class="inner">
+    <a class="brand" th:href="@{/admin}">Nest<span style="color:#f0b429">U</span><small>ADMIN</small></a>
+    <a class="nav" th:href="@{/admin}" th:classappend="${active == 'dashboard'} ? 'on'">Dashboard</a>
+    <a class="nav" th:href="@{/admin/listings}" th:classappend="${active == 'listings'} ? 'on'">Review Listings</a>
+    <a class="nav" th:href="@{/admin/reported}" th:classappend="${active == 'reported'} ? 'on'">Reported</a>
+    <a class="nav" th:href="@{/admin/users}" th:classappend="${active == 'users'} ? 'on'">Users</a>
+    <a class="nav" th:href="@{/admin/summary}" th:classappend="${active == 'summary'} ? 'on'">Reports</a>
+    <a class="nav" th:href="@{/admin/log}" th:classappend="${active == 'log'} ? 'on'">Activity Log</a>
+    <div class="who">
+      <a class="nav" th:href="@{/}">Public site</a>
+      <span th:text="${adminName}">admin1</span>
+      <form th:action="@{/logout}" method="post"><button type="submit">Log out</button></form>
+    </div>
+  </div>
+</header>
+
+<!-- Success / error message after a POST (flash attributes). -->
+<div th:fragment="flash">
+  <div class="flash ok" th:if="${success}" th:text="${success}">Saved.</div>
+  <div class="flash err" th:if="${error}" th:text="${error}">Error.</div>
+</div>
+
+</body>
+</html>

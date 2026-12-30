@@ -57,7 +57,7 @@ class DiscoveryController {
                   Model model) {
 
         String keyword = clean(q, 100);
-        String areaValue = DiscoveryService.AREAS.contains(area) ? area : "";
+        String areaValue = area != null && DiscoveryService.AREAS.contains(area) ? area : "";
         RoomType type = parseRoomType(roomType);
         BigDecimal min = parseNumber(minPrice);
         BigDecimal max = parseNumber(maxPrice);
