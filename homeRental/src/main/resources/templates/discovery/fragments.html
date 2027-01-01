@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title th:text="${title} + ' | NestU'">NestU</title>
   <link rel="stylesheet" th:href="@{/css/discovery.css}">
+  <link rel="stylesheet" th:href="@{/css/auth.css}">
 </head>
 <body>
 
@@ -15,8 +16,17 @@
     <a th:href="@{/}" th:classappend="${active == 'home'} ? 'on'">Home</a>
     <a th:href="@{/listings}" th:classappend="${active == 'browse'} ? 'on'">Browse Homes</a>
     <a th:href="@{/contact}">Contact</a>
-    <a th:href="@{/login}">Log In</a>
-    <a class="cta" th:href="@{/register}">Sign Up</a>
+    <!-- Signed out: Log In + Sign Up. Signed in: Profile + Log Out. "navUser" comes from the auth module. -->
+    <th:block th:if="${navUser == null}">
+      <a th:href="@{/login}" th:classappend="${active == 'login'} ? 'on'">Log In</a>
+      <a class="cta" th:href="@{/register}">Sign Up</a>
+    </th:block>
+    <th:block th:if="${navUser != null}">
+      <a th:if="${navUser.owner()}" th:href="@{/owner/listings}">My Listings</a>
+      <a th:if="${navUser.admin()}" th:href="@{/admin}">Admin</a>
+      <a th:href="@{/profile}" th:classappend="${active == 'profile'} ? 'on'">Profile</a>
+      <form class="nbform" th:action="@{/logout}" method="post"><button class="nbbtn" type="submit">Log Out</button></form>
+    </th:block>
   </div>
 </header>
 

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{discovery/fragments :: head('My Profile')}"></head>
+<body>
+<header th:replace="~{discovery/fragments :: navbar('profile')}"></header>
+
+<!-- View and edit profile + change password. The email and role are shown but cannot be changed. -->
+<main class="container pg">
+  <div class="auth-wrap">
+    <h1>My Profile</h1>
+
+    <div class="flash ok" th:if="${notice != null}" th:text="${notice}">Profile updated successfully.</div>
+
+    <div class="auth-card">
+      <h2>Personal Information</h2>
+      <form th:action="@{/profile}" th:object="${form}" method="post" novalidate>
+        <label class="lb" for="email">Email (username)</label>
+        <input type="email" id="email" th:value="${email}" disabled>
+
+        <label class="lb">Role</label>
+        <span class="rolepill" th:text="${roleLabel}">STUDENT</span>
+
+        <label class="lb" for="fullName">Full name</label>
+        <input type="text" id="fullName" th:field="*{fullName}" th:errorclass="bad" maxlength="100" autocomplete="name">
+        <span class="err" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Name error</span>
+
+        <label class="lb" for="phone">Phone number</label>
+        <input type="tel" id="phone" th:field="*{phone}" th:errorclass="bad" maxlength="20" autocomplete="tel">
+        <span class="err" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Phone error</span>
+
+        <button class="btn acc save" type="submit">Save Profile</button>
+      </form>
+    </div>
+
+    <div class="auth-card">
+      <h2>Change Password</h2>
+      <form th:action="@{/profile/password}" th:object="${pw}" method="post" novalidate>
+        <label class="lb" for="currentPassword">Current password</label>
+        <input type="password" id="currentPassword" th:field="*{currentPassword}" th:errorclass="bad" maxlength="72" autocomplete="current-password">
+        <span class="err" th:if="${#fields.hasErrors('currentPassword')}" th:errors="*{currentPassword}">Error</span>
+
+        <label class="lb" for="newPassword">New password</label>
+        <input type="password" id="newPassword" th:field="*{newPassword}" th:errorclass="bad" maxlength="72" autocomplete="new-password">
+        <span class="err" th:if="${#fields.hasErrors('newPassword')}" th:errors="*{newPassword}">Error</span>
+
+        <label class="lb" for="confirmPassword">Confirm new password</label>
+        <input type="password" id="confirmPassword" th:field="*{confirmPassword}" th:errorclass="bad" maxlength="72" autocomplete="new-password">
+        <span class="err" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Error</span>
+
+        <button class="btn out" type="submit">Change Password</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
+</body>
+</html>

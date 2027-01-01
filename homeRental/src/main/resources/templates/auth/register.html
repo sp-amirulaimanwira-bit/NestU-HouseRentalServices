@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{discovery/fragments :: head('Sign Up')}"></head>
+<body>
+<header th:replace="~{discovery/fragments :: navbar('register')}"></header>
+
+<!-- Sign up for students and landlords. Admin accounts are created by the system, not here. -->
+<main class="container pg">
+  <div class="auth-wrap">
+    <h1>Create an Account</h1>
+
+    <div class="auth-card">
+      <form th:action="@{/register}" th:object="${form}" method="post" novalidate>
+        <label class="lb">I am registering as</label>
+        <div class="radios">
+          <label><input type="radio" name="role" value="STUDENT" th:checked="*{role == 'STUDENT'}"> Student</label>
+          <label><input type="radio" name="role" value="OWNER" th:checked="*{role == 'OWNER'}"> Landlord</label>
+        </div>
+        <span class="err" th:if="${#fields.hasErrors('role')}" th:errors="*{role}">Role error</span>
+
+        <label class="lb" for="fullName">Full name</label>
+        <input type="text" id="fullName" th:field="*{fullName}" th:errorclass="bad" maxlength="100" autocomplete="name">
+        <span class="err" th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}">Name error</span>
+
+        <label class="lb" for="email">Email</label>
+        <input type="email" id="email" th:field="*{email}" th:errorclass="bad" maxlength="100" autocomplete="email">
+        <span class="err" th:if="${#fields.hasErrors('email')}" th:errors="*{email}">Email error</span>
+
+        <label class="lb" for="phone">Phone number</label>
+        <input type="tel" id="phone" th:field="*{phone}" th:errorclass="bad" maxlength="20" autocomplete="tel">
+        <span class="err" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}">Phone error</span>
+
+        <div class="two">
+          <div>
+            <label class="lb" for="password">Password</label>
+            <input type="password" id="password" th:field="*{password}" th:errorclass="bad" maxlength="72" autocomplete="new-password">
+            <span class="err" th:if="${#fields.hasErrors('password')}" th:errors="*{password}">Password error</span>
+          </div>
+          <div>
+            <label class="lb" for="confirmPassword">Confirm</label>
+            <input type="password" id="confirmPassword" th:field="*{confirmPassword}" th:errorclass="bad" maxlength="72" autocomplete="new-password">
+            <span class="err" th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}">Confirm error</span>
+          </div>
+        </div>
+
+        <button class="btn acc block" type="submit">Sign Up</button>
+      </form>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
+</body>
+</html>

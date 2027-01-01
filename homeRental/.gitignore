@@ -34,3 +34,5 @@ build/
 
 # Local property listing demo database
 /.listing-demo/
+
+/.nestu-data/

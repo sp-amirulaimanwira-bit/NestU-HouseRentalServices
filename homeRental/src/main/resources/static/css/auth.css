@@ -1,0 +1,51 @@
+/* NestU - Login, Sign Up, Profile (mock-ups) + navbar user buttons. Uses the colours from discovery.css. */
+
+/* navbar: "Log Out" is an outlined button */
+.nb .nbform{margin:0 0 0 2px;display:inline}
+.nb .nbbtn{background:none;border:1px solid rgba(255,255,255,.75);color:#fff;font:inherit;font-size:14px;padding:5px 11px;border-radius:6px;cursor:pointer}
+.nb .nbbtn:hover{background:rgba(255,255,255,.14)}
+
+/* page column: heading, message, card(s) */
+.auth-wrap{max-width:590px;margin:0 auto}
+.auth-wrap h1{margin:0 0 20px;font-size:24px}
+.auth-card{background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 18px 20px}
+.auth-card + .auth-card{margin-top:18px}
+.auth-card h2{margin:0 0 14px;font-size:16px}
+
+/* fields */
+.auth-card label.lb{display:block;font-size:13px;color:var(--mute);margin:14px 0 6px;font-weight:600}
+.auth-card label.lb:first-child,.auth-card h2 + form label.lb:first-child{margin-top:0}
+.auth-card input[type=text],.auth-card input[type=email],.auth-card input[type=password],.auth-card input[type=tel]{
+  width:100%;background:#fff;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:13px 14px;font:inherit;font-size:14.5px}
+.auth-card input:focus{outline:2px solid var(--pri);outline-offset:1px}
+.auth-card input[readonly],.auth-card input[disabled]{background:#eef3f3;color:var(--mute)}
+.auth-card input.bad{border-color:#c9372c}
+.err{display:block;color:#c9372c;font-size:13px;margin-top:5px}
+
+/* two fields side by side (password + confirm) */
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.two .err{grid-column:auto}
+@media (max-width:560px){.two{grid-template-columns:1fr}}
+
+/* role choice: plain radio buttons */
+.radios{display:flex;gap:18px;align-items:center;margin:0 0 2px}
+.radios label{display:inline-flex;align-items:center;gap:7px;margin:0;font-size:15px;color:var(--ink);font-weight:500;cursor:pointer}
+.radios input{accent-color:var(--pri);width:18px;height:18px;margin:0}
+
+/* buttons */
+.auth-card .btn{border-radius:10px;padding:13px 20px;font-size:15px}
+.auth-card .btn.acc{background:var(--accent)}
+.auth-card .btn.block{display:block;width:100%;margin-top:18px}
+.auth-card .btn.out{margin-top:18px;background:#fff;color:var(--ink);border:1px solid var(--line)}
+.auth-card .btn.out:hover{background:var(--soft);filter:none}
+.auth-card .btn.acc.save{margin-top:18px}
+.auth-card .alt{margin:14px 0 0}
+
+/* messages above the card */
+.flash{border-radius:10px;padding:13px 16px;margin:0 0 16px;font-size:14.5px}
+.flash.bad{background:#fdeaea;color:#b3261e;border:1px solid #f4c4c0}
+.flash.ok{background:#e7f6ef;color:#157a52;border:1px solid #bfe6d2}
+.flash.warn{background:#fff3dc;color:#8a5a00;border:1px solid #f1d9a6}
+
+/* role pill on the profile page */
+.rolepill{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.3px;padding:4px 11px;border-radius:99px;background:#eceff0;color:#4d5b5f}

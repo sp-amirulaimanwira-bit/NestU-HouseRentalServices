@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{discovery/fragments :: head('Log In')}"></head>
+<body>
+<header th:replace="~{discovery/fragments :: navbar('login')}"></header>
+
+<!-- Login. The form is posted to /login and Spring Security checks the email and password. -->
+<main class="container pg">
+  <div class="auth-wrap">
+    <h1>Log In</h1>
+
+    <div class="flash ok" th:if="${param.registered != null}">Account created. You can log in now.</div>
+    <div class="flash ok" th:if="${param.logout != null}">You have been logged out.</div>
+    <div class="flash bad" th:if="${param.error != null}">Incorrect email or password.</div>
+    <div class="flash warn" th:if="${param.suspended != null}">This account has been suspended. Please contact the NestU administrator.</div>
+
+    <div class="auth-card">
+      <form th:action="@{/login}" method="post">
+        <label class="lb" for="username">Email</label>
+        <input type="email" id="username" name="username" autocomplete="username" maxlength="100" required autofocus>
+
+        <label class="lb" for="password">Password</label>
+        <input type="password" id="password" name="password" autocomplete="current-password" maxlength="72" required>
+
+        <button class="btn acc block" type="submit">Log In</button>
+      </form>
+      <p class="alt"><a th:href="@{/register}">No account yet? Sign up</a></p>
+    </div>
+  </div>
+</main>
+
+<footer th:replace="~{discovery/fragments :: footer}"></footer>
+</body>
+</html>
